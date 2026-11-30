@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
+import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
@@ -85,12 +86,26 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.emoji_events_outlined),
-            title: const Text('Add Achievement'),
-            // Navigate to the Add Achievement screen.
+            leading: const Icon(Icons.military_tech_outlined),
+            title: const Text('Achievements'),
+            // Public: the list is visible without logging in.
             onTap: () {
               Navigator.pushReplacement(
                 context,
+                MaterialPageRoute(
+                  builder: (context) => const AchievementListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.emoji_events_outlined),
+            title: const Text('Add Achievement'),
+            // Protected: asks for a login first when the user is not logged in.
+            onTap: () async {
+              final navigator = Navigator.of(context);
+              if (!await ensureLoggedIn(context)) return;
+              navigator.pushReplacement(
                 MaterialPageRoute(
                   builder: (context) => const AchievementFormPage(),
                 ),
