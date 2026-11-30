@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
+import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -48,12 +49,22 @@ class ItemCard extends StatelessWidget {
                 ),
               );
             }
-          } else if (item.name == "Add Achievement") {
+          } else if (item.name == "View Achievements") {
             navigator.push(
               MaterialPageRoute(
-                builder: (context) => const AchievementFormPage(),
+                builder: (context) => const AchievementListScreen(),
               ),
             );
+          } else if (item.name == "Add Achievement") {
+            if (!context.mounted) return;
+            // Protected: asks for a login first when needed.
+            if (await ensureLoggedIn(context)) {
+              navigator.push(
+                MaterialPageRoute(
+                  builder: (context) => const AchievementFormPage(),
+                ),
+              );
+            }
           } else if (item.name == "Logout") {
             final auth = context.read<AuthState>();
             if (auth.isLoggedIn) {
