@@ -1,3 +1,5 @@
+![CI](https://github.com/magliorazzy-svg/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
+
 Name : Maglio Razzy Effendy
 
 NPM : 2506553616
@@ -16,6 +18,27 @@ Achievement, Logout). Each button has its own colour and shows a `SnackBar` with
 contains the app bootstrap (`MyApp`, the theme) and the screen lives in `menu.dart`.
 
 ## How to Run Locally
+
+## Backend and code generation (Assignment 9)
+
+Backend repository: https://github.com/magliorazzy-svg/myportofolio
+
+The `*.g.dart` files are not committed, so generate them first:
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Start the Django server in the backend repository (`python manage.py runserver`), then:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+On an Android emulator the default `http://10.0.2.2:8000` already points to the host.
+Reading is public. Adding, editing, and deleting need a login with an account that is
+allowed to write on the backend.
 
 ```bash
 flutter pub get
@@ -133,6 +156,39 @@ not required.
    "required", "not only spaces", the maximum length, or the allowed range. Those rules
    have to be checked by the validator.
 
+
+### Assignment 9
+
+1. `@JsonSerializable` generates typed `fromJson` and `toJson` code, so widgets work with
+   an `Achievement` object instead of a `Map<String, dynamic>` with hand-typed keys.
+   `FieldRename.snake` maps `categoryDisplay` and `starCount` to the `category_display`
+   and `star_count` keys that DRF sends. `@JsonKey(includeToJson: false)` keeps
+   server-owned values (`id`, `category_display`, `star_count`) out of request bodies.
+   One bug this prevents: reading `json['categoryDisplay']` by hand would silently give
+   `null`, and passing the year around as a string would only fail at the server.
+
+2. `build()` runs again on many events, so creating the `Future` there would repeat the
+   HTTP request and put the list back into the loading state. In `initState()` it starts
+   once, and it is replaced on purpose only by Retry or pull to refresh. Throwing an
+   `ApiException` keeps the status code, so the screen can tell an error from an empty
+   list and can treat 401 differently from 403. A `null` return would lose that and is
+   easy to forget to check.
+
+3. `SessionAuthentication` identifies the user from a session cookie that the browser
+   sends automatically, so it also needs CSRF protection for writes.
+   `TokenAuthentication` identifies the user from an `Authorization: Token <key>` header
+   that the app adds itself. The mobile app has no browser cookie jar or CSRF token, so
+   a token is simpler. Session authentication stays enabled because the Django website
+   still logs in with sessions.
+
+4. The `build` job uses `very_good_workflows`: it installs Flutter and the packages, runs
+   `build_runner`, checks formatting with `dart format`, runs `flutter analyze`, and runs
+   the tests in random order with coverage. `build_apk` only runs when `build` succeeds;
+   it regenerates the code, builds a release APK, and uploads it as an artifact. Flutter
+   is pinned to 3.47.9 so CI matches the Android setup of the project. The `*.g.dart`
+   files are derived from the source, so committing them risks stale files and merge
+   conflicts; CI can generate them again before it analyzes and builds.
+
 ## AI Usage Disclosure
 
 I used Claude Code (inside the Claude desktop app) for Tutorial 08 and Assignment 7.
@@ -171,3 +227,8 @@ scrolled above it; a first version of one test failed only because the hint text
 title field was identical to the sample title I typed, not because of a bug in the
 form; and Flutter's test font is much wider than the real one, so some overflow
 warnings appear only in tests, which is why I verified the layout in Chrome as well.
+
+For Assignment 9 I used Claude Code. It read the assignment, wrote the model, the API
+methods, the screens, the tests, and draft README answers, tested them in a copy of my
+project and against a copy of my Django backend, and gave them to me as a step by step
+guide. I added the code to my project, ran it, and committed it.
