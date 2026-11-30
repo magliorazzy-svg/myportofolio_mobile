@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
@@ -81,6 +82,63 @@ class ApiClient {
     );
     _ensureSuccess(response);
   }
+
+  Future<List<Achievement>> getAchievements() async {
+    final response = await _client.get(
+      _uri('/api/v1/achievements/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = _decode(response) as List<dynamic>;
+    return decoded
+        .map((item) => Achievement.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Achievement> createAchievement(
+    Achievement achievement, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/achievements/'),
+      headers: _jsonHeaders(token),
+      body: jsonEncode(achievement.toJson()),
+    );
+    _ensureSuccess(response);
+
+    return Achievement.fromJson(_decode(response) as Map<String, dynamic>);
+  }
+
+  Future<Achievement> updateAchievement(
+    String id,
+    Achievement achievement, {
+    required String token,
+  }) async {
+    final response = await _client.patch(
+      _uri('/api/v1/achievements/$id/'),
+      headers: _jsonHeaders(token),
+      body: jsonEncode(achievement.toJson()),
+    );
+    _ensureSuccess(response);
+
+    return Achievement.fromJson(_decode(response) as Map<String, dynamic>);
+  }
+
+  Future<void> deleteAchievement(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/achievements/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
+  /// Headers of an authenticated request that carries a JSON body.
+  Map<String, String> _jsonHeaders(String token) => {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    'Authorization': 'Token $token',
+  };
 
   /// Decodes the body as UTF-8 whatever charset the server announced.
   dynamic _decode(http.Response response) =>
